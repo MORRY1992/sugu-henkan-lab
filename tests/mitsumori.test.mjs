@@ -81,8 +81,11 @@ test('帳票案内と処理を分離し、処理に計測・自動保存・外�
 
 test('案内のタブ区切り見本を帳票に取り込むと同じ明細と合計になる', () => {
   const html = readFileSync('dist/guide/tools/mitsumori/index.html', 'utf8')
-  const [, example] = html.match(/<pre id="quote-tsv-example">([^<]+)<\/pre>/)
+  const [, example] = html.match(/<textarea id="quote-tsv-example"[^>]* readonly[^>]*>([^<]+)<\/textarea>/)
   const rows = parseItems(example, 'auto')
   assert.deepEqual(rows, sampleRows)
   assert.equal(calculate({ ...draft('quote'), rows }).total, 23236n)
+  assert.match(html, /id="quote-copy-tsv" aria-controls="quote-tsv-example" hidden/)
+  assert.match(html, /\/mitsumori\/\?type=quote#quote-table/)
+  assert.match(html, /10％対象 17,000 円（税 1,700 円）、8％対象 4,200 円（税 336 円）/)
 })
