@@ -19,7 +19,7 @@
 .quote-guide-section p + p { margin-top: 12px; }
 .quote-guide-section ol { padding-inline-start: 1.6em; }
 .quote-guide-section li + li { margin-top: 8px; }
-.quote-guide-section pre { padding: 15px; margin-block: 16px; background: #e9f0eb; border-radius: 8px; overflow: auto; }
+.quote-tsv-example { display: block; width: 100%; max-width: 100%; padding: 12px; margin-block: 16px; background: #e9f0eb; color: inherit; border: 1px solid #a8b4ae; border-radius: 8px; overflow: auto; resize: vertical; font: 16px/1.6 monospace; tab-size: 4; }
 .quote-guide-section p a { text-decoration: underline; }
 .quote-guide-section .quote-actions { margin-top: 16px; }
 .quote-entry { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; background: #edf3e8; border: 1px solid #cedbd2; border-radius: 14px; margin-block: 16px 28px; padding: clamp(16px, 3vw, 25px); }

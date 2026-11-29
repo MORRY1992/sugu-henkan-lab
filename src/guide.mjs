@@ -14,3 +14,20 @@ if(search){
  for(const button of filters)button.addEventListener('click',()=>{category=button.dataset.filter;update();});
  document.querySelector('#clear-search').addEventListener('click',()=>{search.value='';category='all';update();search.focus();});
 }
+
+const copyExample = document.querySelector('#quote-copy-tsv');
+if (copyExample) {
+  const example = document.querySelector('#quote-tsv-example');
+  const status = document.querySelector('#quote-copy-status');
+  copyExample.hidden = false;
+  copyExample.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(example.value);
+      status.textContent = '明細見本をコピーしました。見積書の貼り付け欄で貼り付けてください。';
+    } catch {
+      example.focus();
+      example.select();
+      status.textContent = '自動コピーを利用できません。明細見本を長押し、または Ctrl/Cmd+C でコピーしてください。';
+    }
+  });
+}
