@@ -44,7 +44,15 @@ Webサイト日次運営・検索対策（6ae0614020f481918e93dcb3ca9e94ea）の
 申請/承認/Active/専用コード/配信/実績は別の状態としてsrc/ads.jsonとSTATUS.mdに記録。未取得コードを入れず、他サイトコード流用禁止。案内側だけのCSPへ正式コードが必要とするドメインを最小許可し、処理側は変更しない。広告コードのルート配置・共通テンプレへの無差別挿入禁止。
 
 ## SEO
-18案内ページにtitle/description/canonical/OGP PNG/内部リンク、WebSite/WebApplication構造化データ、robots/sitemap。処理側はnoindexで重複を抑制。サイトマップ/所有確認/インデックス/検索表示/クリックを分ける。Search Consoleは本番URLを確認してHTML確認タグを案内側だけへ固有に設定し所有確認・sitemap送信。
+案内ページにtitle/description/canonical/OGP PNG/内部リンク、WebSite/WebApplication構造化データ、robots/sitemap。処理側はnoindexで重複を抑制。サイトマップ、所有確認、インデックス、検索表示、クリックを別々に記録する。
+
+### Search ConsoleのHTMLタグによる所有確認
+
+1. 正式に使用するGoogleアカウントのプロパティ一覧で、案内側の本番URLとURLプレフィックスの一致を確認する。既存プロパティがあればそれを使用する。
+2. HTMLタグ方式を使う場合は、Googleが発行したタグの `content` の値だけを、**案内プロジェクトのProduction環境**の変数 `GSC_VERIFICATION_TOKEN` に設定する。案内の本番ブランチ `main` を再デプロイする。
+3. 案内本番トップの `<head>` に当該タグが1件出ることと、案内プレビュー・処理側に出ないことを実レスポンスで確認する。Search Consoleで所有確認の結果を読み取り、未送信の場合は案内側の `/sitemap.xml` を送信する。所有確認とインデックス状況を別々に記録する。
+
+この設定は所有確認用のメタタグを出力する。訪問・PV、作成開始クリック、AdSenseの所有確認と審査には、それぞれの取得元を使う。
 英語版は未実装。日本語版の利用と需要の一次データを見て判断する。
 
 ## 復旧

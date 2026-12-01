@@ -13,7 +13,14 @@ for(const url of routes){assert.equal(new URL(url).origin,guide,'Sitemap must us
  assert.equal([...s.matchAll(/<link\s+rel="canonical"\s+href="([^"]+)"/g)].length,1,file+' canonical count');assert.ok(s.includes(`rel="canonical" href="${url}"`),file+' canonical mismatch');
  assert.match(s,/<title>[^<]+<\/title>/);assert.match(s,/<meta name="description" content="[^"]+"/);assert.ok(!/name="robots" content="noindex/.test(s),file+' indexed guide page noindex');
  assert.ok(s.includes(`property="og:url" content="${url}"`),file+' og:url mismatch');
- const verification=[...s.matchAll(/name="google-site-verification" content="([^"]*)"/g)];assert.ok(verification.length<=1,file+' duplicate GSC tag');if(verification.length)assert.ok(verification[0][1].trim(),file+' empty GSC tag');
+}
+const verificationEnabled = process.env.CF_PAGES_BRANCH === 'main' && Boolean(process.env.GSC_VERIFICATION_TOKEN?.trim());
+for (const file of htmls('guide')) {
+ const html = fs.readFileSync(file, 'utf8');
+ const verification = [...html.matchAll(/name="google-site-verification" content="([^"]*)"/g)];
+ const expectedVerification = verificationEnabled && file === path.join('dist', 'guide', 'index.html') ? 1 : 0;
+ assert.equal(verification.length,expectedVerification,file+' GSC tag count');
+ if(verification.length)assert.ok(verification[0][1].trim(),file+' empty GSC tag');
 }
 for(const file of htmls('tools')){const s=fs.readFileSync(file,'utf8');assert.match(s,/name="robots" content="noindex,follow"/);assert.doesNotMatch(s,/google-site-verification|<iframe\b|<form\b/i);assert.doesNotMatch(s,/<script[^>]+src="(?:https?:)?\/\//i);
  for(const [,tag]of s.matchAll(/(<script\b[^>]*>)/g))assert.ok(/src="\/[\w./-]+"|type="application\/(?:ld\+json|json)"/.test(tag),file+' executable inline script');
