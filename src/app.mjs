@@ -33,7 +33,14 @@ function saveBlob(blob,name){const url=URL.createObjectURL(blob);const a=documen
 $('#save')?.addEventListener('click',()=>{if(!valid)return;const o=values();let ext=tool==='json-formatter'?'json':tool==='csv-tsv'?(o.from==='csv'?'tsv':'csv'):'txt';const data=(o.bom?'\uFEFF':'')+result;saveBlob(new Blob([data],{type:'text/plain;charset=utf-8'}),`sugu-henkan.${ext}`);setStatus('保存を開始しました。ブラウザのダウンロード一覧をご確認ください。');});
 $('#save-png')?.addEventListener('click',()=>{if(!valid)return;canvas.toBlob(blob=>{if(blob){saveBlob(blob,'sugu-henkan-qr.png');setStatus('PNG画像の保存を開始しました。');}else setStatus('画像を保存できませんでした。',true);},'image/png');});
 $('#copy-image')?.addEventListener('click',async()=>{if(!valid)return;try{if(!globalThis.ClipboardItem)throw new Error();const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);setStatus('QRコード画像をコピーしました。');}catch{setStatus('このブラウザでは画像コピーを利用できません。「PNG保存」をお使いください。',true);}});
-$('#tool-switch').addEventListener('change',e=>{const slug=e.target.value;if(slug&&slug!==tool)location.href='/'+slug+'/';});
+$('#tool-switch').addEventListener('change', event => {
+  const select = event.target;
+  const slug = select.value;
+  if (slug && slug !== tool) {
+    select.value = tool;
+    location.href = '/' + slug + '/';
+  }
+});
 $('#save-settings')?.addEventListener('click',()=>{try{localStorage.setItem('sugu-pipeline-v1',JSON.stringify(values()));setStatus('変換方法だけをこのブラウザへ保存しました。本文は保存していません。');}catch{setStatus('設定を保存できません。このブラウザの保存制限をご確認ください。',true);}});
 $('#delete-settings')?.addEventListener('click',()=>{try{localStorage.removeItem('sugu-pipeline-v1');setStatus('保存した変換設定を削除しました。現在の画面設定はそのままです。');}catch{setStatus('設定を削除できませんでした。',true);}});
 if(tool==='pipeline'){try{const saved=JSON.parse(localStorage.getItem('sugu-pipeline-v1'));if(saved)for(const el of document.querySelectorAll('#options input[type=checkbox]'))if(typeof saved[el.name]==='boolean')el.checked=saved[el.name];}catch{setStatus('保存した設定を読み込めませんでした。標準設定で利用できます。');}}
