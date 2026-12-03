@@ -308,7 +308,12 @@ draftFile.addEventListener('change', async () => {
   }
 })
 get('tool-switch')?.addEventListener('change', event => {
-  if (event.target.value) location.href = '/' + event.target.value + '/'
+  const select = event.target
+  const slug = select.value
+  if (slug && slug !== 'mitsumori') {
+    select.value = 'mitsumori'
+    location.href = '/' + slug + '/'
+  }
 })
 window.addEventListener('pagehide', () => {
   documents.clear()
