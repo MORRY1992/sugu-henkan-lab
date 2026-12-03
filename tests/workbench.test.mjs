@@ -21,6 +21,15 @@ test('9つの処理URLと必須操作IDを維持し、現在地を明示する',
  }
 });
 
+test('処理側のツール切り替えに見積王を含め、帳票画面で選択済みにする',()=>{
+ for(const file of ['index.html','csv-tsv/index.html','mitsumori/index.html','404.html']){
+  const html=fs.readFileSync('dist/tools/'+file,'utf8');
+  const [,menu]=html.match(/<select id="tool-switch">([^]*?)<\/select>/);
+  assert.match(menu,/<option value="mitsumori" ?(?:selected)?>見積王<\/option>/);
+  assert.equal(/<option value="mitsumori" selected>/.test(menu),file==='mitsumori/index.html');
+ }
+});
+
 test('両生成物の内部URL・スクリプト・CSS・画像参照先が存在する',()=>{
  for(const side of ['guide','tools'])for(const file of list('dist/'+side).filter(p=>p.endsWith('.html'))){const s=fs.readFileSync(file,'utf8');
   for(const [,raw]of s.matchAll(/(?:href|src)="([^"#]+)"/g)){
