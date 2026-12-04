@@ -65,8 +65,10 @@ function renderRows() {
   record.rows.forEach(appendRow)
 }
 
-function setStatus(message) {
-  get('quote-status').textContent = message
+function setStatus(message, state = 'editing') {
+  const status = get('quote-status')
+  status.dataset.state = state
+  status.textContent = message
 }
 
 function clearImport() {
@@ -85,13 +87,21 @@ function invalidatePdf() {
   download.removeAttribute('href')
   get('quote-preview-area').hidden = true
   get('quote-pages').replaceChildren()
-  setStatus('')
+  get('save-status').textContent = ''
+  get('draft-status').textContent = ''
+  const invalid = inputs.querySelector('[aria-invalid]')
+  invalid?.removeAttribute('aria-invalid')
+  invalid?.removeAttribute('aria-describedby')
+  inputs.querySelector('.field-error')?.remove()
+  setStatus('宛先・明細・合計を確認して、プレビューを作成してください。')
 }
 
 function refreshTotals() {
   const total = get('quote-total')
   const breakdown = get('quote-tax')
   breakdown.replaceChildren()
+  const count = record.rows.filter(activeRow).length
+  get('quote-summary').textContent = `${record.recipient.trim() || '宛先未入力'} ／ 明細 ${count} 件`
   try {
     const result = calculate(record)
     total.textContent = result.hidePrices ? '金額非表示' : result.rows.length ? yen(result.total) : '—'
@@ -117,6 +127,7 @@ function edit() {
 function renderRecord(next) {
   record = next
   documents.set(record.type, record)
+  get('quote-title').textContent = types[record.type].name + 'を作成'
   get('quote-type').value = record.type
   get('quote-issued-label').textContent = types[record.type].date
   get('quote-due-label').textContent = types[record.type].due
@@ -187,7 +198,7 @@ get('quote-sample').addEventListener('click', () => {
     ...draft(record.type), recipient: '青葉企画 様', issuer: '星見会議室', subject: '半日の社内研修会場',
     number: 'SAMPLE-001', rows: sampleRows.map(row => ({ ...row })),
   })
-  setStatus('架空のサンプルを入力しました。')
+  get('draft-status').textContent = '架空の明細を入力しました。「確認・出力」で金額を確認できます。'
 })
 
 paste.addEventListener('input', clearImport)
@@ -234,7 +245,26 @@ previewButton.addEventListener('click', async () => {
   const version = revision
   previewButton.disabled = true
   try {
-    const totals = validate(record)
+    let totals
+    try {
+      totals = validate(record)
+    } catch (error) {
+      setStatus(error.message, 'error')
+      const control = error.rowIndex === undefined
+        ? inputs.querySelector(`[data-field="${error.field}"]`)
+        : rows.children[error.rowIndex]?.querySelector(`[data-row-field="${error.field}"]`)
+      if (control) {
+        const note = document.createElement('span')
+        note.className = 'field-error'
+        note.id = 'quote-field-error'
+        note.textContent = error.message
+        control.setAttribute('aria-invalid', 'true')
+        control.setAttribute('aria-describedby', note.id)
+        control.after(note)
+        control.focus()
+      }
+      return
+    }
     setStatus('PDFを作成しています…')
     const pages = renderPages(record, totals)
     const blob = await makePdf(pages)
@@ -246,12 +276,18 @@ previewButton.addEventListener('click', async () => {
     download.hidden = false
     get('quote-pages').replaceChildren(...pages)
     get('quote-preview-area').hidden = false
-    setStatus(`A4 ${pages.length}ページ。プレビューを確認し、PDFを保存できます。`)
+    get('preview-count').textContent = `A4・${pages.length}ページ。内容を確認し、末尾の「PDFを保存」を押してください。`
+    setStatus('プレビューを作成しました。', 'ready')
+    get('quote-preview-title').focus()
   } catch (error) {
-    if (version === revision) setStatus(error.message || 'PDFを作成できませんでした。')
+    if (version === revision) setStatus('PDFを作成できませんでした。入力は残っています。もう一度プレビューを作成してください。', 'error')
   } finally {
     previewButton.disabled = false
   }
+})
+
+download.addEventListener('click', () => {
+  get('save-status').textContent = 'PDFの保存を開始しました。端末のダウンロード先を確認してください。'
 })
 
 get('draft-save').addEventListener('click', () => {
@@ -302,9 +338,9 @@ draftFile.addEventListener('change', async () => {
     const next = restoreDraft(JSON.parse(await file.text()))
     if (documents.has(next.type) && !confirm(`${types[next.type].name}の入力を下書きの内容で置き換えますか？`)) return
     renderRecord(next)
-    setStatus('下書きを開きました。')
+    get('draft-status').textContent = '下書きを開きました。続きから編集できます。'
   } catch (error) {
-    setStatus(error instanceof SyntaxError ? '下書きファイルを読み込めませんでした。' : error.message)
+    get('draft-status').textContent = error instanceof SyntaxError ? '下書きファイルを読み込めませんでした。' : error.message
   }
 })
 get('tool-switch')?.addEventListener('change', event => {
