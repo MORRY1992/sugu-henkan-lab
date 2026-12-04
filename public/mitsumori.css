@@ -81,3 +81,97 @@
   .document-sheet { padding: 6px; }
   .document-caption h2 { margin-top: 0; }
 }
+
+/* The guide pairs a task index with a photograph of the desk and a real PDF sheet. */
+.studio-home {
+  display: grid;
+  grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+  align-items: center;
+  gap: clamp(28px, 6vw, 92px);
+  padding-block: clamp(32px, 5vw, 76px);
+}
+.studio-home .hero-copy h1, .quote-heading h1, .document-intro h1, .directory-title {
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
+  font-weight: 650;
+  letter-spacing: -.04em;
+}
+.studio-home .hero-copy h1 { margin: 0 0 6px; font-size: clamp(32px, 4.4vw, 62px); }
+.studio-lead { color: #495952; margin: 0 0 22px; font-size: clamp(14px, 1.4vw, 18px); }
+.intent-list { display: grid; gap: 0; }
+.intent-list a {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px;
+  padding: 13px 12px; min-height: 48px; font-weight: 650; text-decoration: none; border-bottom: 1px solid #c7d1c9;
+}
+.intent-list a:first-child { background: #154d45; color: white; border-radius: 6px; padding-inline: 16px; }
+.intent-list a:first-child .icon:first-child { color: #d7e7b3; }
+.intent-list a:hover { background: #e2eade; }
+.intent-list a:first-child:hover { background: #113e38; }
+.intent-list .icon:last-child, .desk-feature figcaption .icon { width: 17px; }
+.desk-feature { margin: 0; border: 1px solid #c3cfc6; border-radius: 10px; overflow: hidden; background: #fff; }
+.desk-photo {
+  position: relative; display: block; overflow: hidden; aspect-ratio: 1.75;
+  background: #184c47 url('/studio-desk.webp') center / cover;
+}
+.desk-photo img {
+  position: absolute; top: 11%; left: 12%; width: 59%; height: auto;
+  transform: rotate(-7deg); transform-origin: 50% 20%;
+  box-shadow: 1px 2px 2px #0004, 6px 14px 20px #03282188;
+}
+.desk-feature figcaption { display: flex; justify-content: space-between; align-items: center; gap: 7px; padding: 8px 18px; }
+.desk-feature figcaption strong { font-family: "Yu Mincho", "Noto Serif CJK JP", serif; font-size: 19px; }
+.desk-feature small { font: 11px/1.4 monospace; margin-left: 5px; color: #52665b; }
+.desk-feature figcaption a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 13px; }
+.desk-photo:focus-visible { outline-offset: -5px; }
+.directory-title { margin: 0 0 20px; font-size: clamp(24px, 3vw, 38px); }
+.pipeline-banner.pipeline-example { display: grid; grid-template-columns: .8fr 1.2fr; gap: 32px; }
+.pipeline-example .workbench-demo { min-width: 0; color: #15332b; }
+.pipeline-example .demo-top { height: auto; padding-block: 8px; }
+.pipeline-example .demo-panels { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 12px; }
+.pipeline-example .demo-track { display: none; }
+.pipeline-example .demo-result { padding: 0 0 0 12px; }
+.document-intro .button { margin-top: 12px; }
+.quote-heading { align-items: center; }
+.quote-workspace { padding-block: clamp(18px, 3vw, 44px); }
+.quote-heading h1 { margin: 0 0 5px; font-size: clamp(28px, 4vw, 45px); }
+.quote-heading p, .quote-type span { margin: 0; color: #455851; }
+.quote-drafts { margin: 12px 0; }
+.quote-steps { display: flex; flex-wrap: wrap; margin-bottom: 20px; border-block: 1px solid #b5c9bd; }
+.quote-steps a { display: inline-flex; align-items: center; justify-content: center; flex: 1; min-height: 44px; font-weight: 650; color: #24564b; text-decoration: none; }
+.quote-steps a + a { border-left: 1px solid #c9d8ce; }
+.quote-steps a:hover { background: #e0eae2; }
+.quote-panel { border-radius: 8px; }
+.quote-panel h2 { border-bottom: 1px solid #d5e2d9; padding-bottom: 10px; }
+.quote-extra { margin-top: 14px; }
+.quote-extra summary { cursor: pointer; font-weight: 600; padding-block: 10px; color: #315b50; }
+.quote-output { background: #e9f0e9; border-top: 4px solid #315c50; }
+.quote-output #quote-summary { overflow-wrap: anywhere; }
+.quote-amount-label { font-size: .9rem; color: #40574c; margin: 12px 0 0; }
+.quote-total { font-variant-numeric: tabular-nums; margin-block: 0 10px; }
+#quote-status { line-height: 1.65; margin-block: 10px 18px; }
+#quote-status[data-state="error"], .field-error { color: #802b22; background: #fff0ea; border-left: 3px solid #a93e25; padding: 6px 9px; }
+.quote-field [aria-invalid="true"] { border: 2px solid #a93e25; }
+#draft-save + p { margin: 7px 0; }
+#draft-status:empty, #save-status:empty { display: none; }
+.quote-preview { background: #e3ebe5; padding: clamp(12px, 3vw, 32px); border-radius: 8px; }
+.quote-preview .quote-actions { justify-content: center; }
+#save-status { text-align: center; margin: 12px 0; }
+@media (max-width: 760px) {
+  .studio-home { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 20px 25px; }
+  .studio-lead { margin-bottom: 12px; }
+  .intent-list a { padding-block: 8px; min-height: 44px; }
+  .desk-photo { aspect-ratio: 2.3; }
+  .desk-feature figcaption { padding: 2px 12px; }
+  .desk-feature figcaption a { min-height: 44px; }
+  .pipeline-banner.pipeline-example { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+  .quote-heading { gap: 8px; }
+  .quote-type { display: flex; gap: 10px; align-items: center; min-width: 0; }
+  .quote-type span { white-space: nowrap; }
+  .quote-type select { width: auto; }
+  .quote-steps { margin-bottom: 12px; }
+  .quote-steps a { font-size: 12px; }
+  .quote-form-grid:not(.quote-settings) { grid-template-columns: minmax(0, 1fr); }
+  .quote-row label:has([data-row-field="name"]), .quote-row label:has([data-row-field="note"]) { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

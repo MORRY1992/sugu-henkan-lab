@@ -38,9 +38,9 @@ export function renderPages(record, totals) {
   let context
   let y
   const font = (size = 10, bold = false) => { context.font = `${bold ? 700 : 400} ${size}px ${textFont}` }
-  function text(value, x, top, color = ink) {
+  function text(value, x, top, color = ink, maxWidth) {
     context.fillStyle = color
-    context.fillText(value, x, top)
+    context.fillText(value, x, top, maxWidth)
   }
   function rectangle(x, top, width, height, color) {
     context.fillStyle = color
@@ -110,7 +110,13 @@ export function renderPages(record, totals) {
       ? [row.name, row.quantity, row.unit, row.note]
       : [row.name, row.quantity, row.unit, row.price, row.rate === '8' ? '8%※' : row.rate === 'none' ? '—' : '10%', row.amount.toLocaleString('ja-JP'), row.note]
     font(9)
-    const content = cells.map((cell, index) => wrap(context, cell, columns[index][1] - 12))
+    const content = cells.map((cell, index) => {
+      const [label, columnWidth] = columns[index]
+      const width = columnWidth - 12
+      // Keep a slightly over-wide number together. Long values can still wrap at full size.
+      if (['数量', '単価', '金額'].includes(label) && context.measureText(cell).width <= width * 1.2) return [cell]
+      return wrap(context, cell, width)
+    })
     const count = Math.max(...content.map(cell => cell.length))
     if (count * 14 + 10 <= bottom - 119 && y + count * 14 + 10 > bottom) {
       newPage()
@@ -127,7 +133,7 @@ export function renderPages(record, totals) {
       for (let index = 0; index < columns.length; index++) {
         const width = columns[index][1]
         content[index].slice(start, start + chunk).forEach((line, offset) => {
-          text(line, x + 6, y + 5 + offset * 14)
+          text(line, x + 6, y + 5 + offset * 14, ink, width - 12)
         })
         x += width
       }

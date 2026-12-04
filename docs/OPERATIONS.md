@@ -72,7 +72,7 @@ UI/文言の更新時は `src/ui.mjs`、`scripts/build.mjs`、`public/style.css`
 ## 20261125 見積王の確認と公開
 
 - 案内は `dist/guide/tools/mitsumori/index.html`、編集は `dist/tools/mitsumori/index.html`。編集画面のパスは `/mitsumori/`。帳票を指定するクエリには `type=quote|invoice|delivery` だけを使い、取引情報は含めない。
-- Cloudflareの二つの既存プロジェクトで、同じGitHubコミットから案内と処理をビルドする。Previewのリンク先は既定では本番処理オリジン。案内プレビューから処理プレビューへ通す場合は、Preview環境の `TOOLS_ORIGIN` に確認済みの処理用プレビューオリジンを個別に指定する。各側の `/release.json` の `sha` と `side`（guide / tools）を照合する。
+- Cloudflareの二つの既存プロジェクトで、同じGitHubコミットから案内と処理をビルドする。英小文字・数字・ハイフンのDNSラベルをブランチ名に使うと、Cloudflare Pagesの案内プレビュー内の開始ボタンは同じブランチ名の処理プレビューを開く。ほかのブランチ名では既定の処理オリジンを使う。Preview環境の `TOOLS_ORIGIN` があればその指定を優先する。各側の `/release.json` の `sha` と `side`（guide / tools）を照合する。
 - 公開前は処理側トップと `/mitsumori/` に到達し、実レスポンスのCSP、no-referrer、noindexを確認する。処理側が到達不能のときは、Cloudflareのプロジェクト・Git連携・最新ログを管理画面で確認し、緩いCSPや同一オリジンへの切り替えで代用しない。
 - 案内から帳票へ移動し、架空のサンプルで税込23,236円、3帳票のA4 PDFダウンロードを確認する。見積からの複製で宛先・明細を引き継ぎ、宛先側の発行日・期限・番号を確認する。画面更新後の破棄、長い品目の改頁、読み込み後の通信も点検する。
 - AdSenseのサイト登録、所有確認、審査、広告表示、収益は個別に記録する。広告配置・計測は案内側で行い、処理側で作成開始やPDF完成を送信しない。案内上の作成開始クリックとPDF完成は別の指標。収益は見積王の対象ページに帰属できる範囲で集計する。

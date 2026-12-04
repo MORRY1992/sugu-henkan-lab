@@ -36,11 +36,15 @@ function numericText(value) {
   return value.normalize('NFKC').replace(/−/g, '-').trim()
 }
 
-function scaled(value, name, places, negative = false) {
+function inputError(message, field, rowIndex) {
+  return Object.assign(new Error(message), { field, rowIndex })
+}
+
+function scaled(value, name, places, field, index, negative = false) {
   const number = numericText(value)
   const match = /^([+-]?)(\d{1,12}|\d{1,3}(?:,\d{3}){1,3})(?:\.(\d{1,4}))?$/.exec(number)
   if (!match || (!negative && match[1] === '-')) {
-    throw new Error(name + 'は整数12桁・小数4桁までの数値を入力してください。')
+    throw inputError(name + 'は整数12桁・小数4桁までの数値を入力してください。', field, index)
   }
   const digits = (match[3] || '').padEnd(places, '0')
   const total = BigInt(match[2].replaceAll(',', '') + digits)
@@ -65,13 +69,13 @@ export function activeRow(row) {
 
 function totalRow(row, index, hidePrices) {
   const prefix = `明細 ${index + 1} 行目の`
-  if (!row.name.trim()) throw new Error(prefix + '品目を入力してください。')
-  if (!Object.hasOwn(rates, row.rate)) throw new Error(prefix + '税区分が不明です。')
-  const quantity = scaled(row.quantity, prefix + '数量', 4)
-  if (quantity <= 0n) throw new Error(prefix + '数量は 0 より大きくしてください。')
+  if (!row.name.trim()) throw inputError(prefix + '品目を入力してください。', 'name', index)
+  if (!Object.hasOwn(rates, row.rate)) throw inputError(prefix + '税区分が不明です。', 'rate', index)
+  const quantity = scaled(row.quantity, prefix + '数量', 4, 'quantity', index)
+  if (quantity <= 0n) throw inputError(prefix + '数量は 0 より大きくしてください。', 'quantity', index)
   const normalized = { ...row, quantity: numericText(row.quantity) }
   if (hidePrices) return { ...normalized, amount: 0n }
-  const price = scaled(row.price, prefix + '単価', 4, true)
+  const price = scaled(row.price, prefix + '単価', 4, 'price', index, true)
   return { ...normalized, price: numericText(row.price), amount: round(quantity * price, 100_000_000n, 'nearest') }
 }
 
@@ -93,12 +97,12 @@ export function calculate(record) {
 
 export function validate(record) {
   const totals = calculate(record)
-  if (!totals.rows.length) throw new Error('明細を1件以上入力してください。')
-  if (!record.recipient.trim() || !record.issuer.trim()) throw new Error('宛先と発行者の名前を入力してください。')
-  if (!record.issued) throw new Error(types[record.type].date + 'を入力してください。')
+  if (!totals.rows.length) throw inputError('明細を1件以上入力してください。', 'name', 0)
+  if (!record.recipient.trim() || !record.issuer.trim()) throw inputError('宛先と発行者の名前を入力してください。', record.recipient.trim() ? 'issuer' : 'recipient')
+  if (!record.issued) throw inputError(types[record.type].date + 'を入力してください。', 'issued')
   if (record.type === 'invoice' && record.qualified) {
-    if (!/^T\d{13}$/.test(registrationNumber(record.registration))) throw new Error('登録番号を T と数字13桁で入力してください。')
-    if (!record.transaction) throw new Error('適格請求書には取引日を入力してください。')
+    if (!/^T\d{13}$/.test(registrationNumber(record.registration))) throw inputError('登録番号を T と数字13桁で入力してください。', 'registration')
+    if (!record.transaction) throw inputError('適格請求書には取引日を入力してください。', 'transaction')
     if (!totals.groups.some(group => group.rate !== 'none')) throw new Error('適格請求書には課税明細を1件以上入力してください。')
     if (totals.groups.some(group => group.rate !== 'none' && group.basis < 0n)) throw new Error('税率別対象額がマイナスになる明細は通常の請求書で作成してください。')
   }

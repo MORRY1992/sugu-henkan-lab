@@ -12,6 +12,14 @@ if(search){
  }
  search.addEventListener('input',update);
  for(const button of filters)button.addEventListener('click',()=>{category=button.dataset.filter;update();});
+ for (const link of document.querySelectorAll('[data-intent]')) {
+  link.addEventListener('click', () => {
+   category = link.dataset.intent;
+   search.value = '';
+   update();
+   filters.find(button => button.dataset.filter === category)?.focus({preventScroll:true});
+  });
+ }
  document.querySelector('#clear-search').addEventListener('click',()=>{search.value='';category='all';update();search.focus();});
 }
 

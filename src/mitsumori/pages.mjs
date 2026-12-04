@@ -44,7 +44,8 @@ export function guideBody(processor) {
     <div class="breadcrumb"><a href="/">ツール一覧</a><span>/</span>帳票作成</div>
     <header class="document-intro">
       <p class="quote-kicker">${name}</p><h1>見積書・請求書・納品書を無料作成</h1>
-      <p>同じ架空取引から作った3種類のA4見本です。見本を押すと拡大できます。宛先と明細は次の帳票に引き継げます。</p>
+      <p>宛先と明細を入力すると、税額を計算してA4のPDFにできます。</p>
+      <a class="button primary" href="${processor}/mitsumori/?type=quote" rel="noreferrer">見積書を作る ${icon('arrow')}</a>
     </header>
     <ul class="document-gallery" aria-label="帳票の見本と作成">${specimens}</ul>
     <p class="document-note">作例は青葉企画の研修会場費・菓子代・値引きの3明細。税額2,036円、税込合計23,236円です。</p>
@@ -78,10 +79,12 @@ export function editorBody() {
     ? `<textarea data-field="${key}" rows="2" autocomplete="off" spellcheck="false"></textarea>`
     : `<input type="${options.type || 'text'}" data-field="${key}" autocomplete="off" spellcheck="false"${options.placeholder ? ` placeholder="${options.placeholder}"` : ''}>`}</label>`
   return `<div class="wrap quote-workspace">
-    <div class="quote-heading"><div><h1>${name}</h1><p>入力とPDF作成はこの端末内で行います。</p></div>
+    <div class="quote-heading"><div><h1 id="quote-title">見積書を作成</h1><p>宛先と明細を入力して、A4 PDFに保存します。</p></div>
       <label class="quote-field quote-type"><span>帳票の種類</span><select id="quote-type">${Object.entries(types).map(([type, doc]) => `<option value="${type}">${doc.name}</option>`).join('')}</select></label>
     </div>
-    <div class="quote-actions quote-drafts"><button type="button" class="subtle" id="quote-sample">架空のサンプル</button><button type="button" class="subtle" id="draft-save">下書きファイルを保存</button><button type="button" class="subtle" id="draft-open">下書きファイルを開く</button><input type="file" id="draft-file" accept=".json,application/json" hidden></div>
+    <div class="quote-actions quote-drafts"><button type="button" id="draft-open">下書きから再開</button><button type="button" class="subtle" id="quote-sample">架空の例で試す</button><input type="file" id="draft-file" accept=".json,application/json" hidden></div>
+    <p id="draft-status" role="status"></p>
+    <nav class="quote-steps" aria-label="作成手順"><a href="#quote-details-title">1　宛先</a><a href="#quote-lines-title">2　明細</a><a href="#quote-review">3　確認・出力</a></nav>
     <div class="quote-editor-grid">
       <div id="quote-inputs">
        <section class="quote-panel" aria-labelledby="quote-details-title">
@@ -89,17 +92,21 @@ export function editorBody() {
          <div class="quote-form-grid">
            ${field('recipient', '宛先名（必須）', { placeholder: '例　株式会社青葉 御中' })}
            ${field('issuer', '発行者名（必須）', { placeholder: '個人名・屋号・法人名' })}
-           ${field('recipientAddress', '宛先の住所・連絡先', { area: true })}
-           ${field('issuerAddress', '発行者の住所・連絡先', { area: true })}
-           ${field('subject', '件名')}${field('number', '書類番号')}
            ${field('issued', '<span id="quote-issued-label">見積日</span>（必須）', { type: 'date' })}
-           ${field('due', '<span id="quote-due-label">見積有効期限</span>', { type: 'date' })}
            ${field('transaction', '取引日（適格請求書では必須）', { type: 'date' })}
            ${field('bank', '振込先', { area: true })}
            <label class="quote-check" data-for="qualified"><input type="checkbox" data-field="qualified">適格請求書の項目を使う</label>
            ${field('registration', '登録番号（T＋数字13桁）')}
+         </div>
+         <details class="quote-extra"><summary>住所・件名・期限などを追加</summary>
+         <div class="quote-form-grid">
+           ${field('recipientAddress', '宛先の住所・連絡先', { area: true })}
+           ${field('issuerAddress', '発行者の住所・連絡先', { area: true })}
+           ${field('subject', '件名')}${field('number', '書類番号')}
+           ${field('due', '<span id="quote-due-label">見積有効期限</span>', { type: 'date' })}
            ${field('notes', '書類全体の備考', { area: true })}
          </div>
+         </details>
        </section>
        <section class="quote-panel" aria-labelledby="quote-lines-title">
          <h2 id="quote-lines-title">明細</h2>
@@ -120,13 +127,16 @@ export function editorBody() {
        </section>
       </div>
       <aside class="quote-panel quote-output" aria-label="合計とPDF">
-        <h2>合計とPDF</h2><p class="quote-total" id="quote-total">—</p><div id="quote-tax"></div>
+        <h2 id="quote-review">内容と金額を確認</h2><p id="quote-summary"></p><p class="quote-amount-label">合計（税込）</p><p class="quote-total" id="quote-total">—</p><div id="quote-tax"></div>
         <p class="quote-small">行の金額は円単位に四捨五入し、消費税は税率別の集計後に丸めます。</p>
-        <div class="quote-actions"><button type="button" id="quote-preview" class="primary">PDFプレビューを作成</button><a id="quote-download" class="button primary" download hidden>PDFを保存</a></div>
+        <div class="quote-actions"><button type="button" id="quote-preview" class="primary">PDFプレビューを作成</button></div>
         <p id="quote-status" role="status"></p>
+        <button type="button" id="draft-save">下書きファイルを保存</button><p class="quote-small">後で続けるときは下書きを保存してください。再読み込みすると入力は消えます。</p>
         <div id="quote-convert" class="quote-convert"><p>宛先と明細を引き継ぐ</p><div class="quote-actions"><button type="button" data-convert="invoice">請求書に複製</button><button type="button" data-convert="delivery">納品書に複製</button></div></div>
       </aside>
     </div>
-    <section id="quote-preview-area" class="quote-preview" hidden aria-labelledby="quote-preview-title"><h2 id="quote-preview-title">PDFプレビュー</h2><div id="quote-pages"></div></section>
+    <section id="quote-preview-area" class="quote-preview" hidden aria-labelledby="quote-preview-title"><h2 id="quote-preview-title" tabindex="-1">PDFプレビュー</h2><p id="preview-count"></p><div id="quote-pages"></div>
+      <div class="quote-actions"><a id="quote-download" class="button primary" download hidden>PDFを保存 ${icon('arrow')}</a><a href="#quote-details-title">入力に戻る</a></div>
+      <p id="save-status" role="status"></p></section>
   </div>`
 }
