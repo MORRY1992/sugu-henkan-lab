@@ -9,3 +9,11 @@
 ローカルPlaywrightは既存バンドルChromium欠落、/usr/bin/chromiumもラッパーのみで実体欠落。PC/390pxの実操作・入力後ネットワーク・実配信SHAは未確認、合格を捏造しない。qa-payment.cjsは既存Playwright/実ブラウザが使える環境向けの再現ハーネス（新依存追加なし）。Draft previewで確認後、同版証拠を追補する。
 
 案内・処理を別origin、処理CSP connect-src none/form-action none/noindex/no-referrerを維持。広告フラグ/コード/既存本文/見積王PDFの変更なし。AdSense申請・所有確認・承認・配信・収益、一般PV/開始/検索は未確認。本番10件稼働の認定なし。
+
+## 2026-12-21 JST：入力処理の回帰検査
+
+公開前の未完ゲートを維持したまま、tests/payment-app.test.mjsに実アプリのイベントハンドラを実行する2件を追加。照合→入力訂正→金額エラー→ショートカットで復帰→消去→pagehide、およびHTML風の架空IDを文字として表示する経路を検査。ネットワーク・保存・Cookie・ログ・ナビゲーション・タイマーの呼び出しを検出するDOM模擬環境で副作用0件。既存照合4件と合わせローカル6/6成功。fetch呼び出し追加とinnerHTML代入の故意の変更を別の一時コピーへ入れ、どちらも新検査が失敗することを確認。
+
+これはNode上のDOM模擬検査であり、実ブラウザーの入力後HTTP要求0件を証明しない。既存51件の結果は旧head4d1d451の証拠として保持し、新headの全体結果はCIで別に記録する。処理プレビューのDOMではformなし、入力欄autocomplete=off/nameなし、処理スクリプト/payment-app.mjs、結果通知role=status/aria-live=politeを確認（クラウドChrome1363×936 CSS px）。スマホ/実機と入力後の実通信記録は未確認。
+
+案内プレビューから同版処理への接続は、既存Preview TOOLS_ORIGINの設定条件待ち。Cloudflareの所有者専用設定を変更せず、PRはDraft・本番第10サービスは公開未達。前回のPC架空4判定は再実行しない。本番はmain83dfaa43の既存9サービス構成を維持。次は同版プレビューの接続とモバイル/通信実測を検収可能な環境で確認する。
