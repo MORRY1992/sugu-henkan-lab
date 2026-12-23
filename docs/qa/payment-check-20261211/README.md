@@ -17,3 +17,9 @@
 これはNode上のDOM模擬検査であり、実ブラウザーの入力後HTTP要求0件を証明しない。既存51件の結果は旧head4d1d451の証拠として保持し、新headの全体結果はCIで別に記録する。処理プレビューのDOMではformなし、入力欄autocomplete=off/nameなし、処理スクリプト/payment-app.mjs、結果通知role=status/aria-live=politeを確認（クラウドChrome1363×936 CSS px）。スマホ/実機と入力後の実通信記録は未確認。
 
 案内プレビューから同版処理への接続は、既存Preview TOOLS_ORIGINの設定条件待ち。Cloudflareの所有者専用設定を変更せず、PRはDraft・本番第10サービスは公開未達。前回のPC架空4判定は再実行しない。本番はmain83dfaa43の既存9サービス構成を維持。次は同版プレビューの接続とモバイル/通信実測を検収可能な環境で確認する。
+
+## 2026-12-23 JST：既存CIでのブラウザー検収
+
+ローカルChromium本体の欠落と実画面の幅変更・通信取得機能の不足を踏まえ、既存validateのPR検査へPlaywright 1.57.0の一時インストールと既存qa-payment.cjsの実行を接続。package.json/lock・処理側配信物へ依存を追加しない。ハーネスは320/390/1280 CSS pxで、案内→新規タブの処理→架空4判定→訂正→重複除外→金額エラーと復帰→消去を操作する。入力後のrequest/pageerror・保存領域、画面全体の横溢れを照合しJSON/画像を7日間のCI artifactへ保存する。本文は架空のみ。
+
+ブラウザーは実行するが、HTTPSの案内/処理リクエストは同じdistのファイルで応答する隔離試験。実Cloudflareプレビューの直通・実レスポンス・実機や独立受入とは分離する。案内Preview TOOLS_ORIGIN設定待ち、PR Draft、本番第10サービス公開未達を維持。実行の合否は同コミットのvalidateログとartifactを確認して記録し、本書の追加だけでは合格にしない。

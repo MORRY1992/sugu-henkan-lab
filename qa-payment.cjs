@@ -1,9 +1,9 @@
 const {chromium}=require('playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+ const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true,args:['--no-sandbox']});
  const evidence=[];fs.mkdirSync('docs/qa/payment-check-20261211',{recursive:true});
- for(const width of [390,1280]){
+ for(const width of [320,390,1280]){
   const context=await browser.newContext({viewport:{width,height:900}});
   await context.route('**/*',async route=>{
    const u=new URL(route.request().url());const side=u.hostname==='sugu-henkan-lab.pages.dev'?'guide':u.hostname==='sugu-henkan-tools.pages.dev'?'tools':null;
