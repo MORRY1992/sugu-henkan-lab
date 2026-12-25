@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {toolsOrigin} from './preview-tools-origin.mjs';
 import { paymentDirectoryTool, paymentGuide, paymentEditor } from '../src/payment-pages.mjs';
 import path from 'node:path';
 import {tools,articles} from '../src/catalog.mjs';
@@ -6,7 +7,7 @@ import {controls} from '../src/controls.mjs';
 import {all,esc,icon,mark,rail,toolCard,related,footer,guideNotes} from '../src/ui.mjs';
 import { description as quoteDescription, editorBody as quoteEditor, entry as quoteEntry, guideBody as quoteGuide, headline as quoteHeadline, name as quoteName, quoteDirectoryTool } from '../src/mitsumori/pages.mjs';
 const guide=(process.env.GUIDE_ORIGIN||'https://sugu-henkan-lab.pages.dev').replace(/\/$/,'');
-const processor=(process.env.TOOLS_ORIGIN||'https://sugu-henkan-tools.pages.dev').replace(/\/$/,'');
+const processor=toolsOrigin().replace(/\/$/,'');
 for(const origin of [guide,processor]){const u=new URL(origin);if(u.protocol!=='https:'||u.pathname!=='/'||u.search||u.hash||u.username||u.password)throw new Error('公開URLはパスを含まないHTTPSオリジンを指定してください。');}
 if(new URL(guide).origin===new URL(processor).origin)throw new Error('案内と処理のオリジンは分けてください。');
 const ads=JSON.parse(fs.readFileSync('src/ads.json','utf8'));
