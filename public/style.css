@@ -8,3 +8,5 @@
 
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:680px){.options label{min-height:44px}.options select,.options input[type=number]{min-height:42px}}
+
+.payment-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.payment-inputs textarea{width:100%;min-height:240px;resize:vertical}.payment-inputs label{display:block;margin-bottom:12px}.payment-inputs .editor-pane{min-width:0;padding:18px}#payment-results .table-wrap{max-width:100%;overflow-x:auto}#payment-results th,#payment-results td{padding:10px;text-align:left;white-space:nowrap}#payment-results{margin-top:28px}@media(max-width:700px){.payment-inputs{grid-template-columns:1fr}.payment-inputs textarea{min-height:180px}}
