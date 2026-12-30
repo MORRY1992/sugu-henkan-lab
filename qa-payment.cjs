@@ -17,7 +17,12 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   });
   const guide=await context.newPage();await guide.goto('https://sugu-henkan-lab.pages.dev/');
   await guide.locator('a[href="/tools/payment-check/"]').first().click();
-  const [page]=await Promise.all([context.waitForEvent('page'),guide.getByRole('link',{name:'請求・入金チェックを始める'}).click()]);await page.waitForLoadState();
+  const start=guide.getByRole('link',{name:'請求・入金チェックを始める'});
+  const bounds=await start.boundingBox();
+  assert(bounds && bounds.y>=0 && bounds.y+bounds.height<=844, 'start link outside initial 844px viewport');
+  assert(await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  assert.match(await guide.locator('.article-heading .lead').innerText(),/2,000円.*500円.*一部入金.*1,500円/);
+  const [page]=await Promise.all([context.waitForEvent('page'),start.click()]);await page.waitForLoadState();
   assert.equal(new URL(page.url()).pathname,'/payment-check/');
   const requests=[];page.on('request',r=>requests.push(r.url()));
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -35,7 +40,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await page.locator('#payments').fill('入金ID,請求番号,入金額');await page.getByRole('button',{name:'照合する',exact:true}).click();assert.match(await page.locator('#payment-summary').innerText(),/未入金 4件/);
   await page.getByRole('button',{name:'入力と結果を消去'}).click();assert.equal(await page.locator('#invoices').inputValue(),'');assert.equal(await page.locator('#payments').inputValue(),'');assert(await page.locator('#payment-results').isHidden());
   assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length,document.cookie]),[0,0,'']);
-  evidence.push({width,states,inputRequests:requests,errors,duplicateExcluded:true,invalidZeroRecovery:true,emptyPayments:true,clear:true,overflow:false,storageEntries:0});
+  evidence.push({width,startBottom:bounds.y+bounds.height,states,inputRequests:requests,errors,duplicateExcluded:true,invalidZeroRecovery:true,emptyPayments:true,clear:true,overflow:false,storageEntries:0});
   await context.close();
  }
  await browser.close();fs.writeFileSync('docs/qa/payment-check-20261211/browser.json',JSON.stringify({mode:'isolated local build; HTTPS routes fulfilled from dist, no live network',evidence},null,2));console.log(JSON.stringify(evidence));
