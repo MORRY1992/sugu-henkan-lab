@@ -10,3 +10,34 @@
 @media(max-width:680px){.options label{min-height:44px}.options select,.options input[type=number]{min-height:42px}}
 
 .payment-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.payment-inputs textarea{width:100%;min-height:240px;resize:vertical}.payment-inputs label{display:block;margin-bottom:12px}.payment-inputs .editor-pane{min-width:0;padding:18px}#payment-results .table-wrap{max-width:100%;overflow-x:auto}#payment-results th,#payment-results td{padding:10px;text-align:left;white-space:nowrap}#payment-results{margin-top:28px}@media(max-width:700px){.payment-inputs{grid-template-columns:1fr}.payment-inputs textarea{min-height:180px}}
+
+/* Payment reconciliation */
+#payment-results .pay-total{padding:20px;border-radius:16px;background:var(--dark);color:white;overflow-wrap:anywhere}
+#payment-results .pay-total strong{display:block;color:var(--lime);font-size:clamp(24px,4vw,36px);font-variant-numeric:tabular-nums}
+#payment-results .pay-total small{font-size:13px}
+.pay-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
+.pay-controls :is(input,select){display:block;width:100%;min-height:44px;padding:8px 12px;border-radius:10px;background:white;color:var(--ink);border:1px solid var(--muted);font-size:16px}
+.pay-page{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:12px 0;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.pay-page button{min-height:44px;padding:8px 12px}
+#payment-results .table-wrap{margin:0;max-height:65vh}
+#payment-results table{font-size:14px}
+#payment-results :is(td,th){white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#payment-results th{position:sticky;top:0;background:var(--soft)}
+#payment-results tbody tr{background:white}
+#invoice-results td:nth-child(4){font-weight:700;color:var(--green)}
+@media(max-width:760px){
+ #payment-results :is(table,tbody,tr){display:block;background:transparent}
+ #payment-results thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+ #payment-results tbody tr{margin:0 0 10px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:white}
+ #payment-results td{display:grid;grid-template-columns:42% minmax(0,1fr);gap:8px;border:0;max-width:none;text-align:right;padding:4px 0}
+ #payment-results td:first-child{border-bottom:1px solid var(--line);font-weight:bold}
+ #payment-results td::before{text-align:left;color:var(--muted);font-size:13px}
+ #invoice-results td:nth-child(1)::before,#payment-review td:nth-child(2)::before{content:"請求番号"}
+ #invoice-results td:nth-child(2)::before{content:"請求額（円）"}
+ #invoice-results td:nth-child(3)::before{content:"確認済入金（円）"}
+ #invoice-results td:nth-child(4)::before{content:"残額（円）"}
+ #invoice-results td:nth-child(5)::before{content:"判定"}
+ #payment-review td:first-child::before{content:"入金ID"}
+ #payment-review td:nth-child(3)::before{content:"入金額（円）"}
+ #payment-results td:last-child::before{content:"確認理由"}
+}

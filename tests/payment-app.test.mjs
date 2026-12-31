@@ -17,9 +17,9 @@ function paymentApp(){
    focus(){},click(){this.listeners.click?.({target:this});},
    set innerHTML(_){throw new Error('Input must be rendered as text');}};
  }
- for(const id of ['invoices','payments','invoice-separator','payment-separator','tool-switch','payment-status','payment-results','invoice-results','payment-review','payment-summary','payment-review-count','payment-run','payment-sample','payment-reset'])elements.set('#'+id,element());
+ for(const id of ['balance','pay-find','pay-filter','bill-range','bill-prev','bill-next','review-range','review-prev','review-next','invoices','payments','invoice-separator','payment-separator','tool-switch','payment-status','payment-results','invoice-results','payment-review','payment-summary','payment-review-count','payment-run','payment-sample','payment-reset'])elements.set('#'+id,element());
  elements.get('#invoice-separator').value=',';elements.get('#payment-separator').value=',';
- const document={querySelector:s=>elements.get(s),querySelectorAll:s=>s==='select'?['invoice-separator','payment-separator','tool-switch'].map(id=>elements.get('#'+id)):[],createElement:element,addEventListener:(name,fn)=>{documentEvents[name]=fn;}};
+ const document={querySelector:s=>elements.get(s),querySelectorAll:s=>s==='select'?['invoice-separator','payment-separator','tool-switch','pay-filter'].map(id=>elements.get('#'+id)):[],createElement:element,addEventListener:(name,fn)=>{documentEvents[name]=fn;}};
  Object.defineProperty(document,'cookie',{get:blocked('cookie read'),set:blocked('cookie write')});
  const storage=new Proxy({},{get:(_,key)=>blocked('storage '+String(key))});
  const location={};Object.defineProperty(location,'href',{set:blocked('navigation')});
@@ -65,4 +65,36 @@ test('請求番号と入金IDに含むHTML風の架空文字列を実行せず�
  assert.equal(a.get('invoice-results').children[0].children[0].textContent,id);
  assert.equal(a.get('payment-review').children[0].children[0].textContent,'<script>fiction</script>');
  assert.deepEqual(a.attempts,[]);
+});
+
+test('残額と未振分を混ぜず、絞り込みや入力変更でも古い明細を残さない',()=>{
+ const a=paymentApp();
+ a.event('payment-sample');a.event('payment-run');
+ assert.equal(a.get('balance').textContent,'2,500円');
+ a.get('pay-filter').value='open';a.event('pay-filter','change');
+ assert.equal(a.get('invoice-results').children.length,2);
+ a.get('pay-find').value='0002';a.event('pay-find','input');
+ assert.equal(a.get('invoice-results').children.length,1);
+ assert.equal(a.get('invoice-results').children[0].children[0].textContent,'0002');
+ assert.equal(a.get('payment-review').children.length,1);
+ assert.equal(a.get('balance').textContent,'2,500円');
+ a.windowEvents.pagehide();
+ assert.equal(a.get('pay-find').value,'');
+ assert.equal(a.get('balance').textContent,'');
+ a.event('pay-find','input');
+ assert.equal(a.get('invoice-results').children.length,0);
+ assert.deepEqual(a.attempts,[]);
+});
+
+test('請求一覧と未振分のページは独立し、合計は全行から算出する',()=>{
+ const a=paymentApp();
+ a.get('invoices').value=['請求番号,請求額',...Array.from({length:26},(_,i)=>i+',999999999999999')].join('\n');
+ a.get('payments').value=['入金ID,請求番号,入金額',...Array.from({length:27},(_,i)=>i+',X,1')].join('\n');
+ a.event('payment-run');
+ assert.equal(a.get('balance').textContent,'25,999,999,999,999,974円');
+ assert.equal(a.get('invoice-results').children.length,25);
+ a.event('bill-next');assert.equal(a.get('invoice-results').children.length,1);
+ assert.equal(a.get('payment-review').children.length,25);
+ a.event('review-next');assert.equal(a.get('payment-review').children.length,2);
+ a.event('bill-prev');assert.equal(a.get('invoice-results').children.length,25);
 });

@@ -32,6 +32,18 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   assert.equal(states.length,4);assert.match(states[0],/0001.*1,000.*0.*1,000.*未入金/);assert.match(states[1],/0002.*2,000.*500.*1,500.*一部入金/);assert.match(states[2],/0003.*3,000.*3,000.*0.*入金済み/);assert.match(states[3],/0004.*未確定.*要確認/);
   assert.match(await page.locator('#payment-review').innerText(),/P05.*9999.*一致する請求番号なし/s);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  assert.equal(await page.innerText('#balance'),'2,500円');
+  await page.selectOption('#pay-filter','open');
+  assert.equal(await page.locator('#invoice-results tr').count(),2);
+  await page.fill('#pay-find','0002');
+  assert.equal(await page.locator('#invoice-results tr').count(),1);
+  assert.equal(await page.innerText('#invoice-results td:first-child'),'0002');
+  assert.equal(await page.locator('#payment-review tr').count(),1);
+  await page.fill('#pay-find','');
+  await page.selectOption('#pay-filter','要確認');
+  assert.match(await page.innerText('#invoice-results'),/入金合計が請求額を超過/);
+  assert(await page.evaluate(()=>[...document.querySelectorAll('#payment-results .table-wrap')].every(el=>el.scrollWidth<=el.clientWidth)));
+  await page.selectOption('#pay-filter','');
   await page.screenshot({path:`docs/qa/payment-check-20261211/result-${width}.png`,fullPage:true});
   await page.locator('#payments').fill('入金ID,請求番号,入金額\nD,0001,500\nD,0001,500');
   assert(await page.locator('#payment-results').isHidden());await page.getByRole('button',{name:'照合する',exact:true}).click();
