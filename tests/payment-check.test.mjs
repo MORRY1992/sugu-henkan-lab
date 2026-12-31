@@ -45,3 +45,15 @@ test('入金の集計が安全整数の範囲を超える場合も1円単位で�
   assert.equal(result.invoices[0].confirmed, 9999999999999990n)
   assert.equal(result.invoices[0].status, '要確認')
 })
+
+test('金額の全角数字とカンマは受け付け、脚注や丸数字を金額に変換しない', () => {
+  const invoice = invoiceHeader + '\nA,１０，００１'
+  const payment = paymentHeader + '\nP,A,'
+  for (const value of ['1000¹', '2①', '１₀', '⑩']) {
+    assert.throws(() => reconcilePayments(invoiceHeader + '\nA,' + value, paymentHeader), /請求表のデータ1件目/)
+    assert.throws(() => reconcilePayments(invoice, payment + value), /入金表のデータ1件目/)
+  }
+  const [item] = reconcilePayments(invoice, payment + '１，０００').invoices
+  assert.equal(item.status, '一部入金')
+  assert.equal(item.difference, 9001n)
+})

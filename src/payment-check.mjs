@@ -19,9 +19,10 @@ function readTable(text, separator, columns, label) {
 }
 
 function readYen(value, label, row) {
-  const digits = value.normalize('NFKC')
+  // NFKC on the entire field would turn footnotes such as 1000¹ into 10001.
+  const digits = value.replace(/[０-９，]+/g, part => part.normalize('NFKC'))
   if (!/^(?:[0-9]{1,15}|[0-9]{1,3}(?:,[0-9]{3}){1,4})$/.test(digits)) {
-    throw new Error(`${label}のデータ${row}件目は、15桁以内の正の整数（円）で入力してください。`)
+    throw new Error(`${label}のデータ${row}件目は、半角・全角の数字で15桁以内の正の整数（円）を入力してください。`)
   }
   const amount = BigInt(digits.replaceAll(',', ''))
   if (amount === 0n) {
