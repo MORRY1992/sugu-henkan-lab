@@ -98,3 +98,17 @@ test('請求一覧と未振分のページは独立し、合計は全行から�
  a.event('review-next');assert.equal(a.get('payment-review').children.length,2);
  a.event('bill-prev');assert.equal(a.get('invoice-results').children.length,25);
 });
+
+test('片方の表だけでも入力済みなら架空例で置き換えない。消去後は再び利用可能',()=>{
+ for(const id of ['invoices','payments']){
+  const a=paymentApp(),button=a.get('payment-sample');
+  assert.equal(button.disabled,false);
+  a.get(id).value='0009,123';a.event(id,'input');assert.equal(button.disabled,true);
+  a.event('payment-sample');assert.equal(a.get(id).value,'0009,123');
+  assert.equal(a.get(id==='payments'?'invoices':'payments').value,'');
+  a.event('payment-reset');assert.equal(button.disabled,false);
+  a.event('payment-sample');assert.equal(button.disabled,true);
+  a.event('payment-run');assert.equal(a.get('balance').textContent,'2,500円');
+  assert.deepEqual(a.attempts,[]);
+ }
+});
