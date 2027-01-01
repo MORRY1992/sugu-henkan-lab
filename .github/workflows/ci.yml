@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -23,3 +23,22 @@ jobs:
       - run: npm test
       - run: npm run check
       - run: npm run check:release
+      - name: Install isolated browser QA dependency
+        if: github.event_name == 'pull_request'
+        run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.57.0
+      - name: Install Chromium for existing payment acceptance harness
+        if: github.event_name == 'pull_request'
+        run: npx playwright install chromium --with-deps
+      - name: Payment flow at 320, 390 and 1280 CSS pixels
+        if: github.event_name == 'pull_request'
+        run: node qa-payment.cjs
+      - name: Retain isolated browser evidence
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: payment-browser-${{ github.event.pull_request.head.sha }}
+          path: |
+            docs/qa/payment-check-20261211/browser.json
+            docs/qa/payment-check-20261211/result-*.png
+          if-no-files-found: error
+          retention-days: 7
